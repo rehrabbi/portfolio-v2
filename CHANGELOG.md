@@ -17,3 +17,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Placeholder home page in the new look, a custom 404 page and a favicon
 - Browser tests for accessibility (axe), keyboard focus, phone width, reduced motion and JavaScript turned off
 - Continuous integration on every pull request and on pushes to `develop` and `main`: type check, lint, unit tests and build (`quality`), browser and accessibility tests (`e2e`), a link check of the built site (`links`), and Lighthouse budgets for performance, accessibility, best practices and SEO (`lighthouse`)
+- Deploys to Vercel from GitHub Actions: a preview for every pull request and push to `develop`, production from `main` at rabbyte-dev2.vercel.app
