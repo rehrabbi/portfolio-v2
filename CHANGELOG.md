@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - Repository foundation: README, contributing guide, licenses, security policy, issue and pull request templates, and decision records for Git Flow, Astro and the Onyx visual direction
@@ -18,3 +20,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Browser tests for accessibility (axe), keyboard focus, phone width, reduced motion and JavaScript turned off
 - Continuous integration on every pull request and on pushes to `develop` and `main`: type check, lint, unit tests and build (`quality`), browser and accessibility tests (`e2e`), a link check of the built site (`links`), and Lighthouse budgets for performance, accessibility, best practices and SEO (`lighthouse`)
 - Deploys to Vercel from GitHub Actions: a preview for every pull request and push to `develop`, production from `main` at rabbyte-dev2.vercel.app
+
+[Unreleased]: https://github.com/rehrabbi/portfolio-v2/compare/v0.1.0...develop
+[0.1.0]: https://github.com/rehrabbi/portfolio-v2/releases/tag/v0.1.0
