@@ -23,7 +23,7 @@ describe('palette', () => {
       surface: '#1c2533',
       text: '#e5eafa',
       textSoft: '#9aa6bd',
-      yellow: '#ffbc42',
+      yellow: '#ffbc43',
       red: '#bb342f',
       blue: '#3e78b2',
     })
