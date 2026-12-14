@@ -16,3 +16,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Base layout with self-hosted Archivo, Geist and JetBrains Mono, a static paper grain, a skip link, a visible yellow focus ring and a reduced motion override
 - Placeholder home page in the new look, a custom 404 page and a favicon
 - Browser tests for accessibility (axe), keyboard focus, phone width, reduced motion and JavaScript turned off
+- Continuous integration on every pull request and on pushes to `develop` and `main`: type check, lint, unit tests and build (`quality`), browser and accessibility tests (`e2e`), a link check of the built site (`links`), and Lighthouse budgets for performance, accessibility, best practices and SEO (`lighthouse`)

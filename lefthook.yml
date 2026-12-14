@@ -5,6 +5,9 @@ pre-commit:
       glob: "*.{js,mjs,ts,astro,json,jsonc,css}"
       run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
     typecheck:
+      # Only when code changes: the repo sits on a hard drive where a full check is slow.
+      # CI type checks everything on every pull request.
+      glob: "*.{ts,astro,mjs,js}"
       run: pnpm typecheck
 
 commit-msg:
