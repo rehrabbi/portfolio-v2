@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - Smooth scrolling that switches itself off for visitors who ask for reduced motion, with anchor jumps that stop below the future nav bar
+- A small synthesized sound engine for hover and click cues, off until a visitor turns it on, with no audio files
 
 ## [0.1.0] - 2026-12-14
 
