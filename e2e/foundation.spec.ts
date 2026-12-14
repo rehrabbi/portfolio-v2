@@ -4,6 +4,10 @@ import { expect, test } from '@playwright/test'
 test.describe('foundation', () => {
   test('has no axe violations', async ({ page }) => {
     await page.goto('/')
+    // Axe reads colours, so let the hero reveal finish first (it clears its inline styles).
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('[data-reveal]')].every((el) => !el.getAttribute('style')),
+    )
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze()

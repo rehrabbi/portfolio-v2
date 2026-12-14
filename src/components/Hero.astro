@@ -1,0 +1,198 @@
+---
+import { bookingHref } from '../data/contact'
+
+const book = bookingHref(true)
+---
+
+<section class="hero" data-hero aria-labelledby="name">
+  <div class="copy">
+    <p class="chip" data-reveal>available for work</p>
+    <h1 id="name" aria-label="Jireh Rabbi">
+      <span class="line" aria-hidden="true"><span class="inner" data-line-inner>Jireh</span></span>
+      <span class="line" aria-hidden="true"><span class="inner" data-line-inner>Rabbi<span class="dot">.</span></span></span>
+    </h1>
+    <p class="offer" data-reveal>
+      I turn spreadsheets, group chats and paper logbooks into systems that run themselves.
+    </p>
+    <p class="support" data-reveal>
+      Internal tools, automations and client portals, built fast with AI and tested before they ship.
+    </p>
+    <p class="actions" data-reveal>
+      <a class="book" href={book} data-cue-hover data-cue-click>Book a call</a>
+      <a class="work" href="#work" data-cue-hover>See my work</a>
+    </p>
+  </div>
+  <div class="portrait" data-wire-start>
+    <slot name="portrait" />
+  </div>
+</section>
+
+<script>
+  import { getMotion, gsap } from '../scripts/motion'
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]')
+  if (hero) {
+    const { allowed } = getMotion()
+    if (allowed) {
+      // Cancels the CSS failsafe and shows everything; GSAP then sets its own start state
+      // in the same task, so nothing flashes and nothing stays hidden if this throws.
+      hero.classList.add('hero-live')
+      const lines = hero.querySelectorAll('[data-line-inner]')
+      const items = hero.querySelectorAll('[data-reveal]')
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      tl.fromTo(
+        lines,
+        { yPercent: 110 },
+        { yPercent: 0, duration: 1.1, stagger: 0.12, clearProps: 'all' },
+      )
+      tl.fromTo(
+        items,
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, clearProps: 'all' },
+        0.3,
+      )
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    min-height: calc(100dvh - var(--nav-h));
+    display: grid;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--gutter);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .chip {
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 12vw, 9rem);
+    text-transform: uppercase;
+  }
+
+  /* Clipped line box: the name slides up from under its own baseline. */
+  .line {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.06em;
+    margin-block: -0.06em;
+  }
+
+  .inner {
+    display: block;
+  }
+
+  .dot {
+    color: var(--yellow);
+  }
+
+  .offer {
+    max-width: 26ch;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .support {
+    max-width: 52ch;
+    color: var(--text-soft);
+    font-size: 1.0625rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .book {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius);
+    background: var(--yellow);
+    color: var(--onyx);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .book:hover {
+    filter: brightness(1.08);
+  }
+
+  .work {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .work:hover {
+    color: var(--yellow);
+  }
+
+  .portrait {
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    .portrait {
+      min-height: 22rem;
+    }
+  }
+
+  /* Hidden start states: only with JS, only when motion is allowed. If the reveal script fails
+     or is slow, the animation below shows everything after 2.5s with no script at all. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .hero [data-reveal],
+    :global(html.js) .hero [data-line-inner] {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: hero-failsafe 0.01s 2.5s forwards;
+    }
+
+    :global(html.js) .hero [data-line-inner] {
+      opacity: 1;
+      transform: translateY(110%);
+    }
+
+    :global(html.js) .hero.hero-live [data-reveal],
+    :global(html.js) .hero.hero-live [data-line-inner] {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+  }
+
+  @keyframes hero-failsafe {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

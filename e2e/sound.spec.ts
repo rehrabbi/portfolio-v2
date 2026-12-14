@@ -24,7 +24,7 @@ test.describe('sound toggle', () => {
   test('no audio before the visitor asks', async ({ page }) => {
     await page.goto('/')
     for (const name of ['rabbyte, home', 'Work', 'How I work', 'Book a call']) {
-      await page.getByRole('link', { name, exact: true }).hover()
+      await page.locator('header').getByRole('link', { name, exact: true }).hover()
     }
     expect(await contexts(page)).toBe(0)
   })
