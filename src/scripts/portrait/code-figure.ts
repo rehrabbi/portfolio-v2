@@ -5,6 +5,8 @@ const GLYPHS = '{}[]()<>/\\;:=+-*#%&|!?01'
 const FAR = -9999
 /** Pointer position below this means "no cursor nearby". */
 const NEAR = -999
+/** A cursor that has not moved for this long counts as calm, so the loop can idle. */
+const REST_MS = 500
 
 export interface FigureOptions {
   cols: number
@@ -47,6 +49,7 @@ export class CodeFigure {
   private raf = 0
   private mouseX = FAR
   private mouseY = FAR
+  private lastMove = 0
   private running = false
   private visible = true
   private settled = false
@@ -153,6 +156,7 @@ export class CodeFigure {
     if (!r.width) return
     this.mouseX = ((e.clientX - r.left) / r.width) * this.canvas.width
     this.mouseY = ((e.clientY - r.top) / r.height) * this.canvas.height
+    this.lastMove = performance.now()
     this.kick()
   }
 
@@ -172,7 +176,8 @@ export class CodeFigure {
     this.raf = 0
     if (!this.running || !this.visible) return
     this.draw()
-    const calm = this.progress >= 1 && this.mouseX < NEAR
+    const still = performance.now() - this.lastMove > REST_MS
+    const calm = this.progress >= 1 && (this.mouseX < NEAR || still)
     if (calm) this.finish()
     else this.raf = requestAnimationFrame(this.tick)
   }

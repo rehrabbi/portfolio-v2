@@ -62,8 +62,8 @@
     fill: var(--yellow);
   }
 
-  /* Without JavaScript (or until the wire is built) a plain line runs down the rail. */
-  main:has(.wire-layer):not([data-wire-ready])::before {
+  /* Without JavaScript a plain line runs down the rail. */
+  html:not(.js) main:has(.wire-layer)::before {
     content: "";
     position: absolute;
     top: 0;

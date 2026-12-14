@@ -92,6 +92,45 @@ test.describe('hero', () => {
     await expect(page.locator('[data-hero]')).not.toHaveClass(/hero-live/)
   })
 
+  test('a late script does not hide the hero again after the failsafe showed it', async ({
+    page,
+  }) => {
+    // The hero script lands about 3.5s in, after the 2.5s CSS failsafe has shown everything.
+    await page.route('**/Hero.astro*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 3500))
+      await route.continue().catch(() => {})
+    })
+    // 'commit' returns at once: a module script that is still loading holds back the load events.
+    await page.goto('/', { waitUntil: 'commit' })
+    const samples = await page.evaluate(async () => {
+      const out: { t: number; live: boolean; hidden: number }[] = []
+      while (performance.now() < 7500) {
+        const hidden = Array.from(
+          document.querySelectorAll('[data-hero] [data-reveal], [data-hero] [data-line-inner]'),
+        ).filter((el) => {
+          const s = getComputedStyle(el)
+          return (
+            Number(s.opacity) < 1 ||
+            (s.transform !== 'none' && s.transform !== 'matrix(1, 0, 0, 1, 0, 0)')
+          )
+        }).length
+        const live = document.querySelector('[data-hero]')?.classList.contains('hero-live') ?? false
+        out.push({ t: performance.now(), live, hidden })
+        await new Promise((resolve) => setTimeout(resolve, 100))
+      }
+      return out
+    })
+    // It started hidden, the failsafe showed it, and then the late script ran (hero-live).
+    const shownAt = samples.findIndex(
+      (x, i) => x.hidden === 0 && samples.slice(0, i).some((y) => y.hidden > 0),
+    )
+    expect(shownAt).toBeGreaterThan(0)
+    const liveAt = samples.findIndex((x) => x.live)
+    expect(liveAt).toBeGreaterThan(shownAt)
+    // From the moment it was shown, through and after the script running, it never hides again.
+    expect(samples.slice(shownAt).filter((x) => x.hidden > 0)).toEqual([])
+  })
+
   for (const size of [
     { width: 1280, height: 800 },
     { width: 375, height: 812 },
