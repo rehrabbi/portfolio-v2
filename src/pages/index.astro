@@ -1,24 +1,29 @@
 ---
 import CodePortrait from '../components/CodePortrait.astro'
 import Hero from '../components/Hero.astro'
+import { bookingHref } from '../data/contact'
 import Base from '../layouts/Base.astro'
 ---
 
 <Base
   title="Jireh Rabbi · AI automation and systems builder"
   description="I turn spreadsheets, group chats and paper logbooks into systems that run themselves."
+  wire
 >
   <Hero>
     <CodePortrait slot="portrait" />
   </Hero>
-  <section id="work" class="stub" aria-labelledby="work-title">
+  <section id="work" class="stub" data-wire-node aria-labelledby="work-title">
     <h2 id="work-title">Work</h2>
   </section>
-  <section id="how" class="stub" aria-labelledby="how-title">
+  <section id="how" class="stub" data-wire-node aria-labelledby="how-title">
     <h2 id="how-title">How I work</h2>
   </section>
-  <section id="contact" class="stub" aria-labelledby="contact-title">
+  <section id="contact" class="stub" data-wire-node aria-labelledby="contact-title">
     <h2 id="contact-title">Contact</h2>
+    <p class="cta">
+      <a class="book" href={bookingHref(true)} data-wire-end data-cue-hover data-cue-click>Book a call</a>
+    </p>
   </section>
 </Base>
 
@@ -30,5 +35,25 @@ import Base from '../layouts/Base.astro'
 
   .stub h2 {
     font-size: clamp(2rem, 6vw, 4rem);
+  }
+
+  .cta {
+    margin-top: var(--space-4);
+  }
+
+  .book {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius);
+    background: var(--yellow);
+    color: var(--onyx);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .book:hover {
+    filter: brightness(1.08);
   }
 </style>
