@@ -9,3 +9,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - Repository foundation: README, contributing guide, licenses, security policy, issue and pull request templates, and decision records for Git Flow, Astro and the Onyx visual direction
+- Astro with strict TypeScript, static output and a sitemap, with a placeholder home page hidden from search engines until launch
+- Local guard rails: Biome for lint and format, commitlint for commit messages, and lefthook running both before each commit
+- Vitest and Playwright with axe installed for the tests that arrive with the base layout
