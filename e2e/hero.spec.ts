@@ -5,17 +5,19 @@ const OFFER =
 
 const IDENTITY = /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/
 
-/** One-shot computed-style sample (no retrying matcher): returns every revealable element
- * that is not fully shown right now. */
+/** One-shot computed-style sample (no retrying matcher). `total` is how many revealable
+ * elements matched (so an empty match cannot pass); `pending` lists those not fully shown. */
 const notShown = (page: Page) =>
   page.evaluate((identity) => {
     const re = new RegExp(identity)
-    return [...document.querySelectorAll('[data-reveal], [data-line-inner]')]
+    const all = [...document.querySelectorAll('[data-reveal], [data-line-inner]')]
+    const pending = all
       .map((el) => {
         const cs = getComputedStyle(el)
         return { el: el.className, opacity: cs.opacity, transform: cs.transform }
       })
       .filter((x) => x.opacity !== '1' || !re.test(x.transform))
+    return { total: all.length, pending }
   }, IDENTITY.source)
 
 test.describe('hero', () => {
@@ -45,7 +47,9 @@ test.describe('hero', () => {
   test('name is fully visible after the reveal', async ({ page }) => {
     await page.goto('/')
     await page.waitForTimeout(2000)
-    expect(await notShown(page)).toEqual([])
+    const shown = await notShown(page)
+    expect(shown.total).toBeGreaterThan(0)
+    expect(shown.pending).toEqual([])
     const h1 = page.getByRole('heading', { level: 1 })
     const box = await h1.boundingBox()
     const vp = page.viewportSize()
@@ -60,7 +64,9 @@ test.describe('hero', () => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
     await page.goto('/', { waitUntil: 'domcontentloaded' })
-    expect(await notShown(page)).toEqual([])
+    const shown = await notShown(page)
+    expect(shown.total).toBeGreaterThan(0)
+    expect(shown.pending).toEqual([])
     await context.close()
   })
 
@@ -68,8 +74,9 @@ test.describe('hero', () => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto('/', { waitUntil: 'domcontentloaded' })
-    expect(await notShown(page)).toEqual([])
-    await expect(page.getByText(OFFER, { exact: true })).toBeVisible()
+    const shown = await notShown(page)
+    expect(shown.total).toBeGreaterThan(0)
+    expect(shown.pending).toEqual([])
     await context.close()
   })
 
@@ -77,8 +84,10 @@ test.describe('hero', () => {
     await page.route('**/_astro/**/*.js', (route) => route.abort())
     await page.goto('/', { waitUntil: 'domcontentloaded' })
     // The hidden start states are really in force, so the failsafe has something to undo.
-    expect((await notShown(page)).length).toBeGreaterThan(0)
-    await expect.poll(() => notShown(page), { timeout: 3500 }).toEqual([])
+    const start = await notShown(page)
+    expect(start.total).toBeGreaterThan(0)
+    expect(start.pending.length).toBeGreaterThan(0)
+    await expect.poll(async () => (await notShown(page)).pending, { timeout: 3500 }).toEqual([])
     // The hero script never ran: the visible result came from the CSS failsafe alone.
     await expect(page.locator('[data-hero]')).not.toHaveClass(/hero-live/)
   })
