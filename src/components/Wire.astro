@@ -1,0 +1,76 @@
+---
+// The yellow wire: a layer behind the page's text, drawn by scripts/wire/wire.ts.
+---
+
+<div class="wire-layer" aria-hidden="true">
+  <svg class="wire" data-wire aria-hidden="true" focusable="false">
+    <path class="wire-path" data-wire-path d=""></path>
+  </svg>
+  <span class="wire-probe" data-wire-probe></span>
+</div>
+
+<script>
+  import { initWire } from '../scripts/wire/wire'
+
+  const main = document.querySelector<HTMLElement>('main')
+  if (main) initWire(main)
+</script>
+
+<style is:global>
+  :root {
+    --wire-x: calc(var(--gutter) / 2);
+  }
+
+  .wire-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .wire {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .wire-probe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--wire-x);
+    height: 0;
+  }
+
+  .wire-path {
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .wire-ring {
+    fill: var(--onyx);
+    stroke: var(--yellow);
+    stroke-width: 2;
+  }
+
+  .wire-ring[data-reached] {
+    fill: var(--yellow);
+  }
+
+  /* Without JavaScript a plain line runs down the rail. */
+  html:not(.js) main:has(.wire-layer)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--wire-x) - 1px);
+    width: 2px;
+    background: var(--yellow);
+    pointer-events: none;
+  }
+</style>

@@ -1,16 +1,33 @@
 ---
+import CodePortrait from '../components/CodePortrait.astro'
+import Hero from '../components/Hero.astro'
+import { bookingHref } from '../data/contact'
 import Base from '../layouts/Base.astro'
 ---
 
 <Base
   title="Jireh Rabbi · AI automation and systems builder"
-  description="I build the internal tools, dashboards, automations and client portals that small businesses run on. The new site is being built in public."
+  description="I turn spreadsheets, group chats and paper logbooks into systems that run themselves."
+  wire
 >
-  <section class="placeholder" aria-labelledby="name">
-    <p class="chip">available for work</p>
-    <h1 id="name">Jireh<br />Rabbi<span class="dot" aria-hidden="true">.</span></h1>
-    <p class="lead">I build the systems that run the boring parts of a business.</p>
-    <p class="note">
+  <Hero>
+    <CodePortrait slot="portrait" />
+  </Hero>
+  <section id="work" class="stub" data-wire-node aria-labelledby="work-title">
+    <h2 id="work-title">Work</h2>
+    <p class="line">Case studies of three systems I built arrive here next.</p>
+  </section>
+  <section id="how" class="stub" data-wire-node aria-labelledby="how-title">
+    <h2 id="how-title">How I work</h2>
+    <p class="line">The steps I follow from the first call to handover arrive here soon.</p>
+  </section>
+  <section id="contact" class="stub" data-wire-node aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact</h2>
+    <p class="line">A booking link and a short form arrive here soon.</p>
+    <p class="cta">
+      <a class="book" href={bookingHref(true)} data-wire-end data-cue-hover data-cue-click>Book a call</a>
+    </p>
+    <p class="line note">
       This site is being rebuilt in public.{' '}
       <a href="https://github.com/rehrabbi/portfolio-v2">Follow the build on GitHub</a>.
     </p>
@@ -18,41 +35,28 @@ import Base from '../layouts/Base.astro'
 </Base>
 
 <style>
-  .placeholder {
-    min-height: 100dvh;
-    display: grid;
-    align-content: center;
-    gap: var(--space-4);
+  .stub {
+    min-height: 80dvh;
     padding: var(--space-6) var(--gutter);
   }
 
-  .chip {
-    justify-self: start;
-    padding: var(--space-1) var(--space-3);
-    border-radius: 999px;
-    background: var(--red);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.04em;
+  .stub h2 {
+    font-size: clamp(2rem, 6vw, 4rem);
   }
 
-  h1 {
-    font-size: clamp(4rem, 17vw, 14rem);
-    text-transform: uppercase;
+  .line {
+    max-width: 52ch;
+    margin-top: var(--space-3);
+    color: var(--text-soft);
+    font-size: 1.0625rem;
   }
 
-  .dot {
-    color: var(--yellow);
-  }
-
-  .lead {
-    max-width: 32ch;
-    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+  .cta {
+    margin-top: var(--space-4);
   }
 
   .note {
-    color: var(--text-soft);
+    margin-top: var(--space-4);
   }
 
   .note a {
@@ -62,5 +66,21 @@ import Base from '../layouts/Base.astro'
 
   .note a:hover {
     color: var(--yellow);
+  }
+
+  .book {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius);
+    background: var(--yellow);
+    color: var(--onyx);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .book:hover {
+    filter: brightness(1.08);
   }
 </style>
