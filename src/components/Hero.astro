@@ -62,9 +62,14 @@ const book = bookingHref(true)
     align-items: center;
     gap: var(--space-5);
     padding: var(--space-5) var(--gutter);
+    /* The portrait circle bleeds off the right edge; clip it here, on this section only. */
+    position: relative;
+    overflow-x: clip;
   }
 
   .copy {
+    position: relative;
+    z-index: 2;
     display: grid;
     gap: var(--space-4);
     justify-items: start;
@@ -162,6 +167,7 @@ const book = bookingHref(true)
     }
 
     .portrait {
+      position: relative;
       min-height: 22rem;
     }
   }
