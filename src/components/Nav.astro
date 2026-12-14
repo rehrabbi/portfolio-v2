@@ -1,0 +1,168 @@
+---
+import { bookingHref } from '../data/contact'
+
+const onHome = Astro.url.pathname === '/'
+const prefix = onHome ? '' : '/'
+const book = bookingHref(onHome)
+---
+
+<header class="site-header">
+  <nav id="site-nav" aria-label="Main">
+    <a class="logo" href="/" aria-label="rabbyte, home" data-cue-hover>rabbyte</a>
+    <div class="links">
+      <a class="link" href={`${prefix}#work`} data-cue-hover>Work</a>
+      <a class="link" href={`${prefix}#how`} data-cue-hover>How I work</a>
+      <a class="book" href={book} data-cue-hover data-cue-click>Book a call</a>
+      <button
+        class="sound"
+        type="button"
+        aria-pressed="false"
+        aria-label="Sound effects"
+        data-sound-toggle
+        data-cue-hover
+        data-cue-click
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path class="cone" d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"></path>
+          <path
+            class="waves"
+            d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"></path>
+          <path
+            class="slash"
+            d="M16 9.5l5 5M21 9.5l-5 5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<script>
+  import { getSound } from '../scripts/sound'
+
+  const sound = getSound()
+  const toggle = document.querySelector<HTMLButtonElement>('[data-sound-toggle]')
+
+  if (toggle) {
+    const show = () => toggle.setAttribute('aria-pressed', String(sound.enabled))
+    show()
+    toggle.addEventListener('click', () => {
+      sound.setEnabled(!sound.enabled)
+      show()
+    })
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--nav-h);
+    background: var(--onyx);
+  }
+
+  nav {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-inline: var(--gutter);
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .link {
+    padding: var(--space-2) var(--space-1);
+    font-size: 0.875rem;
+    text-decoration: none;
+    color: var(--text-soft);
+  }
+
+  .link:hover {
+    color: var(--text);
+  }
+
+  .book {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--yellow);
+    color: var(--onyx);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .sound {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+  }
+
+  .sound:hover {
+    color: var(--text);
+  }
+
+  .sound[aria-pressed="true"] {
+    color: var(--text);
+  }
+
+  .sound[aria-pressed="true"] .slash,
+  .sound[aria-pressed="false"] .waves {
+    display: none;
+  }
+
+  html:not(.js) .sound {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    nav {
+      gap: var(--space-4);
+    }
+
+    .logo {
+      font-size: 1.25rem;
+    }
+
+    .links {
+      gap: var(--space-4);
+    }
+
+    .link {
+      font-size: 1rem;
+    }
+
+    .book {
+      font-size: 1rem;
+    }
+  }
+</style>

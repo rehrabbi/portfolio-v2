@@ -15,9 +15,27 @@ import Base from '../layouts/Base.astro'
       <a href="https://github.com/rehrabbi/portfolio-v2">Follow the build on GitHub</a>.
     </p>
   </section>
+  <section id="work" class="stub" aria-labelledby="work-title">
+    <h2 id="work-title">Work</h2>
+  </section>
+  <section id="how" class="stub" aria-labelledby="how-title">
+    <h2 id="how-title">How I work</h2>
+  </section>
+  <section id="contact" class="stub" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact</h2>
+  </section>
 </Base>
 
 <style>
+  .stub {
+    min-height: 80dvh;
+    padding: var(--space-6) var(--gutter);
+  }
+
+  .stub h2 {
+    font-size: clamp(2rem, 6vw, 4rem);
+  }
+
   .placeholder {
     min-height: 100dvh;
     display: grid;
