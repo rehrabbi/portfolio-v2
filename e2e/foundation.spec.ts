@@ -48,4 +48,14 @@ test.describe('foundation', () => {
     expect(response?.status()).toBe(404)
     await expect(page.getByRole('heading', { name: /nothing here/i })).toBeVisible()
   })
+
+  test('canonical link only on real pages', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://rabbyte-dev2.vercel.app/',
+    )
+    await page.goto('/nope')
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+  })
 })

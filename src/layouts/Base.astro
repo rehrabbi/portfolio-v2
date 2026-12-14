@@ -7,9 +7,11 @@ import '../styles/global.css'
 interface Props {
   title: string
   description: string
+  /** False for pages that are not real addresses, such as the 404 page */
+  canonical?: boolean
 }
 
-const { title, description } = Astro.props
+const { title, description, canonical: hasCanonical = true } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 ---
 
@@ -22,13 +24,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
     <meta name="description" content={description} />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0f110c" />
-    <link rel="canonical" href={canonical} />
+    {hasCanonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {hasCanonical && <meta property="og:url" content={canonical} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
