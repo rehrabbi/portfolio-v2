@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Smooth scrolling that switches itself off for visitors who ask for reduced motion, with anchor jumps that stop below the future nav bar
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

@@ -24,6 +24,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
     <meta name="description" content={description} />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0f110c" />
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
     {hasCanonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -37,5 +40,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <script>
+      import { getMotion } from '../scripts/motion'
+
+      getMotion()
+    </script>
   </body>
 </html>
