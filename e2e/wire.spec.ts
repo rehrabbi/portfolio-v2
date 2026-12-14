@@ -106,6 +106,9 @@ test.describe('yellow wire', () => {
 
   for (const [width, height] of [
     [1280, 800],
+    [1024, 768],
+    [900, 800],
+    [768, 1024],
     [375, 812],
   ] as const) {
     test(`wire never sits on text at ${width}`, async ({ page }) => {
@@ -151,28 +154,108 @@ test.describe('yellow wire', () => {
     })
   }
 
-  test('wire starts on the portrait circle and stops at the button edge', async ({ page }) => {
+  for (const [width, height] of [
+    [1280, 800],
+    [1024, 768],
+    [900, 800],
+    [768, 1024],
+  ] as const) {
+    test(`wire starts on the portrait circle and stops at the button edge at ${width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await expect(ready(page)).toHaveCount(1)
+      const samples = await samplePath(page)
+      const first = samples[0]
+      const last = samples[samples.length - 1]
+      if (!first || !last) throw new Error('no samples')
+
+      const disc = (await boxes(page, '[data-wire-start] [data-portrait-disc]'))[0]
+      const end = (await boxes(page, '[data-wire-end]'))[0]
+      if (!disc || !end) throw new Error('missing disc or end')
+      const r = (disc.right - disc.left) / 2
+      const cx = disc.left + r
+      const cy = disc.top + r
+      expect(Math.hypot(first.x - cx, first.y - cy)).toBeLessThan(r - 8)
+      expect(first.x).toBeLessThan(width)
+      expect(first.y).toBeLessThan(height)
+      expect(first.y).toBeGreaterThan(cy)
+
+      expect(Math.abs(last.x - end.left)).toBeLessThanOrEqual(1)
+      expect(Math.abs(last.y - (end.top + end.bottom) / 2)).toBeLessThanOrEqual(1.5)
+    })
+  }
+
+  test('nodes tick once each on the way down, never on resize, and again on a second pass', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __cues: Record<string, number> }
+      w.__cues = {}
+      const Real = window.AudioContext
+      if (!Real) return
+      const make = Real.prototype.createOscillator
+      Real.prototype.createOscillator = function (this: AudioContext) {
+        const osc = make.call(this)
+        const start = osc.start.bind(osc)
+        osc.start = (when?: number) => {
+          w.__cues[osc.type] = (w.__cues[osc.type] ?? 0) + 1
+          start(when)
+        }
+        return osc
+      }
+    })
+    // tick is the square wave, pop (the toggle's own cue) is the triangle
+    const ticks = () =>
+      page.evaluate(
+        () => (window as unknown as { __cues: Record<string, number> }).__cues.square ?? 0,
+      )
+    const down = async () => {
+      const bottom = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      )
+      for (let y = 0; y <= bottom; y += 150) {
+        await page.evaluate((to) => window.scrollTo(0, to), y)
+        await page.waitForTimeout(120)
+      }
+      await page.evaluate((to) => window.scrollTo(0, to), bottom)
+      await page.waitForTimeout(300)
+    }
+
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     await expect(ready(page)).toHaveCount(1)
-    const samples = await samplePath(page)
-    const first = samples[0]
-    const last = samples[samples.length - 1]
-    if (!first || !last) throw new Error('no samples')
+    await page.getByRole('button', { name: 'Sound effects' }).click()
+    await expect(page.getByRole('button', { name: 'Sound effects' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await page.mouse.move(640, 400)
+    await page.waitForTimeout(500)
+    const baseline = await ticks()
 
-    const disc = (await boxes(page, '[data-wire-start] [data-portrait-disc]'))[0]
-    const end = (await boxes(page, '[data-wire-end]'))[0]
-    if (!disc || !end) throw new Error('missing disc or end')
-    const r = (disc.right - disc.left) / 2
-    const cx = disc.left + r
-    const cy = disc.top + r
-    expect(Math.hypot(first.x - cx, first.y - cy)).toBeLessThan(r - 8)
-    expect(first.x).toBeLessThan(1280)
-    expect(first.y).toBeLessThan(800)
-    expect(first.y).toBeGreaterThan(cy)
+    await down()
+    const firstPass = (await ticks()) - baseline
+    expect(firstPass, 'one tick per node on the way down').toBeGreaterThanOrEqual(3)
+    expect(firstPass, 'no burst').toBeLessThanOrEqual(4)
+    await expect(page.locator('[data-wire-ring][data-reached]')).toHaveCount(3)
 
-    expect(Math.abs(last.x - end.left)).toBeLessThanOrEqual(1)
-    expect(Math.abs(last.y - (end.top + end.bottom) / 2)).toBeLessThanOrEqual(1.5)
+    const afterDown = await ticks()
+    await page.setViewportSize({ width: 900, height: 800 })
+    await page.waitForTimeout(600)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.waitForTimeout(600)
+    expect(await ticks(), 'a resize makes no sound').toBe(afterDown)
+    await expect(page.locator('[data-wire-ring][data-reached]')).toHaveCount(3)
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(page.locator('[data-wire-ring][data-reached]')).toHaveCount(0, { timeout: 5000 })
+    expect(await ticks(), 'going back up makes no sound').toBe(afterDown)
+    await down()
+    const secondPass = (await ticks()) - afterDown
+    expect(secondPass, 'ticks again on the second pass').toBeGreaterThanOrEqual(3)
+    expect(secondPass, 'no burst').toBeLessThanOrEqual(4)
   })
 
   test('wire follows nodes after a resize', async ({ page }) => {

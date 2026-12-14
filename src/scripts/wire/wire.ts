@@ -111,16 +111,21 @@ export function initWire(main: HTMLElement): void {
     if (window.matchMedia(WIDE).matches && disc) {
       const d = relativeBox(disc, origin)
       const r = (d.right - d.left) / 2
-      // A point on the visible lower part of the circle, kept inside the viewport.
-      const x = Math.min(d.centreX + r * 0.25, origin.width - 24)
+      // The run left stays 24px above the hero's bottom, or lower if a floating shot is there.
+      const shots = [...start.querySelectorAll('[data-shot]')].map((el) => relativeBox(el, origin))
+      let shotsBottom = Number.NEGATIVE_INFINITY
+      for (const shot of shots) shotsBottom = Math.max(shotsBottom, shot.bottom + 12 + 8)
+      const run = Math.max(heroBox.bottom - 24, shotsBottom)
+      // The drop is a point on the visible lower part of the circle, inside the viewport and
+      // clear of any floating shot it would otherwise fall through (shots bob by 12px).
+      let x = d.centreX + r * 0.25
+      for (const shot of shots) {
+        const overlapsDrop = shot.bottom + 20 > d.centreY && shot.top - 20 < run
+        if (overlapsDrop && x > shot.left - 20 && x < shot.right + 20) x = shot.right + 20
+      }
+      x = Math.min(x, origin.width - 24, d.centreX + r * 0.9)
       const half = Math.sqrt(Math.max(0, r * r - (x - d.centreX) ** 2))
       const y = Math.min(d.centreY + half * 0.5, heroBox.bottom - 48)
-      // The run left stays 24px above the hero's bottom, or lower if a floating shot is there.
-      let shotsBottom = Number.NEGATIVE_INFINITY
-      for (const shot of start.querySelectorAll('[data-shot]')) {
-        shotsBottom = Math.max(shotsBottom, relativeBox(shot, origin).bottom + 12 + 8)
-      }
-      const run = Math.max(heroBox.bottom - 24, shotsBottom)
       points.push({ x, y }, { x, y: run }, { x: railX, y: run })
     } else {
       points.push({ x: railX, y: heroBox.bottom })
