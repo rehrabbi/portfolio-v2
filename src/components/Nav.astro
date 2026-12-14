@@ -9,9 +9,13 @@ const book = bookingHref(onHome)
 <header class="site-header">
   <nav id="site-nav" aria-label="Main">
     <a class="logo" href="/" aria-label="rabbyte, home" data-cue-hover>rabbyte</a>
-    <div class="links">
-      <a class="link" href={`${prefix}#work`} data-cue-hover>Work</a>
-      <a class="link" href={`${prefix}#how`} data-cue-hover>How I work</a>
+    <div class="panel" id="menu-panel" data-menu-panel>
+      <div class="panel-inner">
+        <a class="link" href={`${prefix}#work`} data-cue-hover>Work</a>
+        <a class="link" href={`${prefix}#how`} data-cue-hover>How I work</a>
+      </div>
+    </div>
+    <div class="actions">
       <a class="book" href={book} data-cue-hover data-cue-click>Book a call</a>
       <button
         class="sound"
@@ -40,11 +44,22 @@ const book = bookingHref(onHome)
             stroke-linecap="round"></path>
         </svg>
       </button>
+      <button
+        class="menu"
+        type="button"
+        aria-expanded="false"
+        aria-controls="menu-panel"
+        data-menu-button
+        data-cue-hover
+      >
+        Menu
+      </button>
     </div>
   </nav>
 </header>
 
 <script>
+  import { initMenu } from '../scripts/menu'
   import { getSound } from '../scripts/sound'
 
   const sound = getSound()
@@ -58,6 +73,9 @@ const book = bookingHref(onHome)
       show()
     })
   }
+
+  const nav = document.getElementById('site-nav')
+  if (nav) initMenu(nav)
 </script>
 
 <style>
@@ -65,36 +83,54 @@ const book = bookingHref(onHome)
     position: sticky;
     top: 0;
     z-index: 50;
-    height: var(--nav-h);
     background: var(--onyx);
   }
 
   nav {
-    height: 100%;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2);
+    column-gap: var(--space-2);
     padding-inline: var(--gutter);
   }
 
   .logo {
+    display: flex;
+    align-items: center;
+    min-height: var(--nav-h);
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 1rem;
+    font-size: 1.25rem;
     letter-spacing: -0.03em;
     text-decoration: none;
   }
 
-  .links {
+  .actions {
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    min-height: var(--nav-h);
+  }
+
+  .panel {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .panel-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    padding-bottom: var(--space-2);
   }
 
   .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     padding: var(--space-2) var(--space-1);
-    font-size: 0.875rem;
+    font-size: 1rem;
     text-decoration: none;
     color: var(--text-soft);
   }
@@ -108,7 +144,7 @@ const book = bookingHref(onHome)
     border-radius: var(--radius);
     background: var(--yellow);
     color: var(--onyx);
-    font-size: 0.8125rem;
+    font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -140,29 +176,88 @@ const book = bookingHref(onHome)
     display: none;
   }
 
-  html:not(.js) .sound {
+  .menu {
+    min-height: 2.5rem;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--text-soft);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  html:not(.js) .sound,
+  html:not(.js) .menu {
     display: none;
   }
 
-  @media (min-width: 640px) {
+  @media (max-width: 767.98px) {
+    html.js .panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition:
+        grid-template-rows 0.28s var(--ease-out),
+        visibility 0s linear 0.28s;
+    }
+
+    html.js .panel.is-open {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition: grid-template-rows 0.28s var(--ease-out);
+    }
+
+    html.js .panel.settled {
+      transition: none;
+    }
+
+    html.js .panel-inner {
+      min-height: 0;
+      overflow: hidden;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+      padding-bottom: 0;
+    }
+
+    html.js .link:last-child {
+      margin-bottom: var(--space-2);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html.js .panel,
+      html.js .panel.is-open,
+      html.js .panel.settled {
+        transition: none;
+      }
+    }
+  }
+
+  @media (min-width: 768px) {
     nav {
+      flex-wrap: nowrap;
+      column-gap: var(--space-4);
+    }
+
+    .panel {
+      order: 0;
+      flex-basis: auto;
+      margin-left: auto;
+    }
+
+    .panel-inner {
+      padding-bottom: 0;
+      flex-wrap: nowrap;
+    }
+
+    .actions {
       gap: var(--space-4);
     }
 
-    .logo {
-      font-size: 1.25rem;
-    }
-
-    .links {
-      gap: var(--space-4);
-    }
-
-    .link {
-      font-size: 1rem;
-    }
-
-    .book {
-      font-size: 1rem;
+    .menu {
+      display: none;
     }
   }
 </style>

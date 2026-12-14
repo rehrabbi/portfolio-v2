@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Smooth scrolling that switches itself off for visitors who ask for reduced motion, with anchor jumps that stop below the future nav bar
 - A small synthesized sound engine for hover and click cues, off until a visitor turns it on, with no audio files
 - A sticky navigation bar with links to Work, How I work and Book a call, and a sound toggle that remembers the visitor's choice
+- A push-down menu on phones that holds the Work and How I work links, with focus kept inside while it is open
 
 ## [0.1.0] - 2026-12-14
 
