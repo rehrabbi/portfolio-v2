@@ -92,29 +92,64 @@ test.describe('code portrait', () => {
     })
   }
 
-  test('at 1280 the circle holds the canvas and bleeds off the right edge', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
-    await expect(done(page)).toHaveCount(1, { timeout: 6000 })
-    const c = await canvas(page).boundingBox()
-    const d = await page.locator('[data-portrait-disc]').boundingBox()
-    expect(c?.width).toBeGreaterThan(0)
-    expect(c?.height).toBeGreaterThan(0)
-    expect(c?.x).toBeLessThan(1280)
-    expect((c?.x ?? 0) + (c?.width ?? 0)).toBeGreaterThan(0)
-    expect(c?.y).toBeLessThan(800)
-    expect((c?.y ?? 0) + (c?.height ?? 0)).toBeGreaterThan(0)
-    expect((d?.x ?? 0) + (d?.width ?? 0)).toBeGreaterThan(1280)
-    expect(d?.width).toBeGreaterThan(600)
-    expect(await overflow(page)).toBeLessThanOrEqual(0)
-    // the three shots are on show at this size
-    for (const shot of await page.locator('[data-portrait] img').all()) {
-      const b = await shot.boundingBox()
-      expect(b?.width).toBeGreaterThan(0)
-      expect((b?.x ?? 0) + (b?.width ?? 0)).toBeLessThanOrEqual(1280)
-      expect(b?.x).toBeGreaterThanOrEqual(0)
-    }
-  })
+  for (const width of [768, 1024, 1280, 1440, 1920]) {
+    test(`at ${width} the circle holds the canvas and bleeds off the right edge`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await expect(done(page)).toHaveCount(1, { timeout: 6000 })
+      const c = await canvas(page).boundingBox()
+      const d = await page.locator('[data-portrait-disc]').boundingBox()
+      expect(c?.width).toBeGreaterThan(0)
+      expect(c?.height).toBeGreaterThan(0)
+      expect(c?.x).toBeLessThan(width)
+      expect((c?.x ?? 0) + (c?.width ?? 0)).toBeGreaterThan(0)
+      expect(c?.y).toBeLessThan(800)
+      expect((c?.y ?? 0) + (c?.height ?? 0)).toBeGreaterThan(0)
+      expect((d?.x ?? 0) + (d?.width ?? 0)).toBeGreaterThan(width)
+      expect(d?.width).toBeGreaterThan(400)
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+      // the three shots are on show at this size, starting inside the viewport
+      const shots = await page.locator('[data-portrait] img').all()
+      expect(shots).toHaveLength(3)
+      for (const shot of shots) {
+        const b = await shot.boundingBox()
+        expect(b?.width).toBeGreaterThan(0)
+        expect(b?.x).toBeGreaterThanOrEqual(0)
+        expect(b?.x).toBeLessThan(width - 96)
+      }
+    })
+  }
+
+  for (const width of [800, 900, 1024, 1280, 1440]) {
+    test(`at ${width} no shot touches the hero copy`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await expect(done(page)).toHaveCount(1, { timeout: 6000 })
+      await page.waitForTimeout(1500)
+      const hits = await page.evaluate(() => {
+        const rect = (el: Element) => el.getBoundingClientRect()
+        const hero = document.querySelector('[data-hero]')
+        if (!hero) return ['no hero']
+        const texts = [...hero.querySelectorAll('h1, .offer, .support, .actions a')]
+        const shots = [...document.querySelectorAll('[data-portrait] img')]
+        const bad: string[] = shots.length === 3 ? [] : ['expected 3 shots']
+        for (const shot of shots) {
+          const s = rect(shot)
+          if (s.width === 0) bad.push('shot is hidden')
+          for (const t of texts) {
+            const r = rect(t)
+            if (s.left < r.right && s.right > r.left && s.top < r.bottom && s.bottom > r.top) {
+              bad.push(`${t.tagName}.${t.className} meets a shot`)
+            }
+          }
+        }
+        return bad
+      })
+      expect(hits).toEqual([])
+    })
+  }
 
   test('at 375 the circle sits behind the name and the name stays readable', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })

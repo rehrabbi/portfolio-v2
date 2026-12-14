@@ -159,8 +159,9 @@ const shots = [
     .frame {
       --d: min(46rem, 62vw);
       top: 50%;
-      right: auto;
-      left: -3rem;
+      /* Anchored to the viewport's right edge (the column ends one gutter in), so the circle
+         always reaches 6rem past it, whatever the screen width. */
+      right: calc(-1 * (var(--gutter) + 6rem));
     }
 
     .disc {
@@ -190,21 +191,23 @@ const shots = [
       object-fit: cover;
     }
 
+    /* Shots sit on the circle's outer corners, never on its left side, so they stay clear of the
+       hero copy at every width. */
     .a {
-      top: 4%;
-      left: -2%;
+      top: 1%;
+      left: 8%;
       rotate: -5deg;
     }
 
     .b {
-      bottom: 6%;
-      left: 4%;
+      bottom: 3%;
+      left: 24%;
       rotate: 4deg;
     }
 
     .c {
-      top: 31%;
-      left: -12%;
+      top: 3%;
+      right: 4%;
       rotate: 3deg;
     }
 
