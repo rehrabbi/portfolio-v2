@@ -1,0 +1,35 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+.astro/
+*.tsbuildinfo
+.cache/
+*.log
+
+# Vercel
+.vercel
+
+# Test and audit output
+test-results/
+playwright-report/
+.lighthouseci/
+coverage/
+
+# Local planning notes and mockups (kept off the public repo)
+docs/superpowers/
+.superpowers/
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
