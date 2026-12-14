@@ -16,6 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A single yellow wire that starts at the code portrait, runs down the left edge past a node at each section and ends at the Book a call button, drawing itself as you scroll and shown fully drawn for visitors who ask for reduced motion
 - A hero with the name, the offer and one Book a call button, revealed on load for visitors who allow motion and visible at once for everyone else, with an empty slot reserved for the portrait
 
+### Fixed
+
+- Section links land just below the nav with smooth scroll on; stubs say what arrives; no stray yellow line on load
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

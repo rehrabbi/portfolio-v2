@@ -316,6 +316,24 @@ test.describe('yellow wire', () => {
     await context.close()
   })
 
+  test('no fallback line flashes while a JS page loads', async ({ page }) => {
+    // The wire script never arrives, so the wire stays unbuilt: the no-JS line must not show.
+    await page.route('**/Wire.astro*.js', (route) => route.abort())
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    const sample = await page.locator('main').evaluate((el) => {
+      const s = getComputedStyle(el, '::before')
+      return {
+        ready: el.hasAttribute('data-wire-ready'),
+        js: document.documentElement.classList.contains('js'),
+        visible:
+          s.content !== 'none' && s.display !== 'none' && s.backgroundColor !== 'rgba(0, 0, 0, 0)',
+      }
+    })
+    expect(sample.js).toBe(true)
+    expect(sample.ready).toBe(false)
+    expect(sample.visible).toBe(false)
+  })
+
   test('the fallback line goes away once the wire is built', async ({ page }) => {
     await page.goto('/')
     await expect(ready(page)).toHaveCount(1)

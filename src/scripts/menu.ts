@@ -19,7 +19,7 @@ export function initMenu(nav: HTMLElement): void {
       (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden',
     )
 
-  const set = (next: boolean, returnFocus = false) => {
+  const set = (next: boolean, returnFocus = false, instant = false) => {
     if (next === open) return
     open = next
     // A CSS transition only moves with the frame clock. If frames are throttled (a hidden
@@ -27,8 +27,11 @@ export function initMenu(nav: HTMLElement): void {
     window.clearTimeout(settle)
     panel.classList.remove('settled')
     button.setAttribute('aria-expanded', String(open))
+    // A link click closes with no transition, so the layout is final before Lenis measures the
+    // anchor target in the same click.
+    if (instant) panel.classList.add('settled')
     panel.classList.toggle('is-open', open)
-    settle = window.setTimeout(() => panel.classList.add('settled'), 450)
+    if (!instant) settle = window.setTimeout(() => panel.classList.add('settled'), 450)
     document.body.style.overflow = open ? 'hidden' : ''
     const { lenis } = getMotion()
     if (open) {
@@ -71,7 +74,7 @@ export function initMenu(nav: HTMLElement): void {
   button.addEventListener('click', () => set(!open))
 
   panel.addEventListener('click', (event) => {
-    if (event.target instanceof Element && event.target.closest('a')) set(false)
+    if (event.target instanceof Element && event.target.closest('a')) set(false, false, true)
   })
 
   document.addEventListener('pointerdown', (event) => {

@@ -31,13 +31,13 @@ test.describe('nav', () => {
           { timeout: 5000 },
         )
         .toBe(true)
-      // let any smooth scroll settle, then check again
-      await page.waitForTimeout(1500)
-      const navBottom = await page.locator('#site-nav').evaluate((el) => {
-        return el.getBoundingClientRect().bottom
-      })
-      const box = await heading.boundingBox()
-      expect(box?.y ?? -1).toBeGreaterThanOrEqual(navBottom - 0.5)
+      // Settled and exactly one nav height plus 16px from the top: not hidden, not double offset.
+      const gap = () =>
+        page.evaluate(() => {
+          const nav = document.querySelector('#site-nav')?.getBoundingClientRect().bottom ?? 0
+          return (document.querySelector('#work')?.getBoundingClientRect().top ?? 0) - nav
+        })
+      await expect.poll(async () => Math.abs((await gap()) - 16) <= 4, { timeout: 8000 }).toBe(true)
       expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
       await context.close()
     })

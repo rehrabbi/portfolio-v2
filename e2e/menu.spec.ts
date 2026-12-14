@@ -61,25 +61,35 @@ test.describe('mobile menu', () => {
     await expect(page.getByRole('link', { name: 'Work', exact: true })).toBeHidden()
   })
 
-  test('link click closes the menu and scrolls', async ({ page }) => {
-    await page.goto('/')
-    const button = menuButton(page)
-    await button.click()
-    await page.getByRole('link', { name: 'How I work' }).click()
-    await expect(button).toHaveAttribute('aria-expanded', 'false')
-    await expect
-      .poll(
-        async () => {
-          const navBottom = await page.locator('#site-nav').evaluate((el) => {
-            return el.getBoundingClientRect().bottom
-          })
-          const top = await page.locator('#how').evaluate((el) => el.getBoundingClientRect().top)
-          return top >= navBottom - 0.5 && top < 812
-        },
-        { timeout: 6000 },
-      )
-      .toBe(true)
-  })
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`link click closes the menu and lands below the nav (${reducedMotion})`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        reducedMotion,
+        viewport: { width: 375, height: 812 },
+      })
+      const page = await context.newPage()
+      await page.goto('/')
+      const button = menuButton(page)
+      await button.click()
+      await page.getByRole('link', { name: 'How I work' }).click()
+      await expect(button).toHaveAttribute('aria-expanded', 'false')
+      // Once everything has settled the section sits 16px under the closed 72px nav.
+      await expect
+        .poll(
+          async () =>
+            page.evaluate(() => {
+              const nav = document.querySelector('#site-nav')?.getBoundingClientRect().bottom ?? 0
+              const top = document.querySelector('#how')?.getBoundingClientRect().top ?? 0
+              return Math.abs(top - nav - 16) <= 4
+            }),
+          { timeout: 8000 },
+        )
+        .toBe(true)
+      await context.close()
+    })
+  }
 
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     test(`open menu has real height and pushes the page down (${reducedMotion})`, async ({

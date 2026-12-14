@@ -32,13 +32,8 @@ export function getMotion(): Motion {
 
   gsap.registerPlugin(ScrollTrigger)
 
-  const navHeight = Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue('--nav-h'),
-  )
-  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-  const lenis = new Lenis({
-    anchors: { offset: -(navHeight * rem + 16) },
-  })
+  // Lenis already subtracts the target's scroll-margin-top, which global.css sets to clear the nav.
+  const lenis = new Lenis({ anchors: true })
 
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((time) => lenis.raf(time * 1000))

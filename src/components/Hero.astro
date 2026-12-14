@@ -37,20 +37,23 @@ const book = bookingHref(true)
       // Cancels the CSS failsafe and shows everything; GSAP then sets its own start state
       // in the same task, so nothing flashes and nothing stays hidden if this throws.
       hero.classList.add('hero-live')
-      const lines = hero.querySelectorAll('[data-line-inner]')
-      const items = hero.querySelectorAll('[data-reveal]')
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-      tl.fromTo(
-        lines,
-        { yPercent: 110 },
-        { yPercent: 0, duration: 1.1, stagger: 0.12, clearProps: 'all' },
-      )
-      tl.fromTo(
-        items,
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, clearProps: 'all' },
-        0.3,
-      )
+      // If the CSS failsafe (2.5s) already showed the hero, a replay would hide it and jump.
+      if (performance.now() <= 2300) {
+        const lines = hero.querySelectorAll('[data-line-inner]')
+        const items = hero.querySelectorAll('[data-reveal]')
+        const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+        tl.fromTo(
+          lines,
+          { yPercent: 110 },
+          { yPercent: 0, duration: 1.1, stagger: 0.12, clearProps: 'all' },
+        )
+        tl.fromTo(
+          items,
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, clearProps: 'all' },
+          0.3,
+        )
+      }
     }
   }
 </script>
