@@ -88,6 +88,8 @@ jobs:
           args: >-
             --no-progress
             --root-dir ${{ github.workspace }}/dist
+            --remap 'https://rabbyte-dev2\.vercel\.app/(.*) file://${{ github.workspace }}/dist/$1'
+            --index-files index.html
             --max-retries 3
             --accept 200,206,429
             'dist/**/*.html'
@@ -107,5 +109,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # Until launch the site carries a noindex tag, which costs most of the SEO score.
+      # Lighthouse tests the launch version: the tag is removed from this job's copy only.
+      - name: Test the launch version of each page
+        run: find dist -name '*.html' -exec sed -i 's|<meta name="robots" content="noindex"[^>]*>||' {} +
       - name: Lighthouse CI
         run: npx --yes @lhci/cli@0.17.0 autorun
