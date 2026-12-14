@@ -12,3 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Astro with strict TypeScript, static output and a sitemap, with a placeholder home page hidden from search engines until launch
 - Local guard rails: Biome for lint and format, commitlint for commit messages, and lefthook running both before each commit
 - Vitest and Playwright with axe installed for the tests that arrive with the base layout
+- Design tokens for the Onyx palette in CSS and TypeScript, with a unit test that fails if any text and background pairing drops below WCAG AA
+- Base layout with self-hosted Archivo, Geist and JetBrains Mono, a static paper grain, a skip link, a visible yellow focus ring and a reduced motion override
+- Placeholder home page in the new look, a custom 404 page and a favicon
+- Browser tests for accessibility (axe), keyboard focus, phone width, reduced motion and JavaScript turned off

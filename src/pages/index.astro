@@ -1,18 +1,66 @@
 ---
-const title = 'Jireh Rabbi · rabbyte'
+import Base from '../layouts/Base.astro'
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main>
-      <h1>Jireh Rabbi</h1>
-      <p>The new site is being built.</p>
-    </main>
-  </body>
-</html>
+<Base
+  title="Jireh Rabbi · AI automation and systems builder"
+  description="I build the internal tools, dashboards, automations and client portals that small businesses run on. The new site is being built in public."
+>
+  <section class="placeholder" aria-labelledby="name">
+    <p class="chip">available for work</p>
+    <h1 id="name">Jireh<br />Rabbi<span class="dot" aria-hidden="true">.</span></h1>
+    <p class="lead">I build the systems that run the boring parts of a business.</p>
+    <p class="note">
+      This site is being rebuilt in public.{' '}
+      <a href="https://github.com/rehrabbi/portfolio-v2">Follow the build on GitHub</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .placeholder {
+    min-height: 100dvh;
+    display: grid;
+    align-content: center;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--gutter);
+  }
+
+  .chip {
+    justify-self: start;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+  }
+
+  h1 {
+    font-size: clamp(4rem, 17vw, 14rem);
+    text-transform: uppercase;
+  }
+
+  .dot {
+    color: var(--yellow);
+  }
+
+  .lead {
+    max-width: 32ch;
+    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+  }
+
+  .note {
+    color: var(--text-soft);
+  }
+
+  .note a {
+    color: var(--text);
+    text-underline-offset: 0.2em;
+  }
+
+  .note a:hover {
+    color: var(--yellow);
+  }
+</style>
