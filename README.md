@@ -51,7 +51,7 @@ Motion is driven by scroll, and short UI sounds play only after the visitor turn
 | Sound | Web Audio API, synthesized in the browser, no audio files |
 | Content | Astro content collections, one typed file per project |
 | Quality | Biome, commitlint, lefthook, Vitest, Playwright with axe, Lighthouse CI |
-| Hosting | Vercel, production from `main`, a preview for every pull request |
+| Hosting | Vercel, deployed from GitHub Actions: production from `main`, a preview for every pull request ([ADR 0004](docs/decisions/0004-deploy-from-github-actions.md)) |
 
 ## Repository layout
 
