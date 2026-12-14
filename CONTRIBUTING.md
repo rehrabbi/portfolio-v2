@@ -60,7 +60,7 @@ docs: record the sound system decision
 
 1. Open or pick an issue on the project board and move it to **In progress**.
 2. Branch from an up to date `develop`.
-3. Push and open a pull request into `develop`. Vercel posts a preview link.
+3. Push and open a pull request into `develop`. The `deploy` workflow adds a preview link ("View deployment").
 4. Fill in the template, including how the change was checked on a phone, with reduced motion and with the keyboard.
 5. Wait for CI to pass: `quality`, `e2e`, `links`, `lighthouse`.
 6. **Squash and merge**, so each pull request lands as one commit.
