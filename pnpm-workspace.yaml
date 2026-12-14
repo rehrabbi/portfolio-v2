@@ -1,0 +1,5 @@
+allowBuilds:
+  # Git hooks are installed by the prepare script (lefthook install).
+  lefthook: false
+  # esbuild's binary comes from its platform package; its install script only re-checks it.
+  esbuild: false
