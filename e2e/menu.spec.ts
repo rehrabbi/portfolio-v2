@@ -14,6 +14,29 @@ test.describe('mobile menu', () => {
     await expect(menuButton(page)).toBeHidden()
   })
 
+  test('closed header is exactly the nav height', async ({ page }) => {
+    await page.goto('/')
+    const { header, navH } = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement)
+      const rem = Number.parseFloat(root.fontSize)
+      return {
+        header: document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0,
+        navH: Number.parseFloat(root.getPropertyValue('--nav-h')) * rem,
+      }
+    })
+    expect(Math.abs(header - navH)).toBeLessThanOrEqual(1)
+  })
+
+  test('Escape closes the menu when focus has dropped to the body', async ({ page }) => {
+    await page.goto('/')
+    const button = menuButton(page)
+    await button.click()
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur())
+    await page.keyboard.press('Escape')
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden')
+  })
+
   test('opens, traps focus and closes on Escape', async ({ page }) => {
     await page.goto('/')
     const button = menuButton(page)

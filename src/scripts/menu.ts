@@ -25,13 +25,40 @@ export function initMenu(nav: HTMLElement): void {
     panel.classList.toggle('is-open', open)
     document.body.style.overflow = open ? 'hidden' : ''
     const { lenis } = getMotion()
-    if (open) lenis?.stop()
-    else lenis?.start()
+    if (open) {
+      lenis?.stop()
+      document.addEventListener('keydown', onKeydown)
+    } else {
+      lenis?.start()
+      document.removeEventListener('keydown', onKeydown)
+    }
     if (open) {
       getSound().play('pop')
       panel.querySelector<HTMLElement>('a')?.focus()
     } else if (returnFocus) {
       button.focus()
+    }
+  }
+
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      set(false, true)
+      return
+    }
+    if (event.key !== 'Tab') return
+    const items = visibleFocusables()
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (!first || !last) return
+    const active = document.activeElement
+    const inside = active instanceof Node && nav.contains(active)
+    if (event.shiftKey && (!inside || active === first)) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && (!inside || active === last)) {
+      event.preventDefault()
+      first.focus()
     }
   }
 
@@ -43,27 +70,6 @@ export function initMenu(nav: HTMLElement): void {
 
   document.addEventListener('pointerdown', (event) => {
     if (open && event.target instanceof Node && !nav.contains(event.target)) set(false)
-  })
-
-  nav.addEventListener('keydown', (event) => {
-    if (!open) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      set(false, true)
-      return
-    }
-    if (event.key !== 'Tab') return
-    const items = visibleFocusables()
-    const first = items[0]
-    const last = items[items.length - 1]
-    if (!first || !last) return
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault()
-      first.focus()
-    }
   })
 
   wide.addEventListener('change', () => {
