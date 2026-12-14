@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A small synthesized sound engine for hover and click cues, off until a visitor turns it on, with no audio files
 - A sticky navigation bar with links to Work, How I work and Book a call, and a sound toggle that remembers the visitor's choice
 - A push-down menu on phones that holds the Work and How I work links, with focus kept inside while it is open
+- A single yellow wire that starts at the code portrait, runs down the left edge past a node at each section and ends at the Book a call button, drawing itself as you scroll and shown fully drawn for visitors who ask for reduced motion
 - A hero with the name, the offer and one Book a call button, revealed on load for visitors who allow motion and visible at once for everyone else, with an empty slot reserved for the portrait
 
 ## [0.1.0] - 2026-12-14

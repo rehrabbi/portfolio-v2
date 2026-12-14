@@ -4,15 +4,18 @@ import '@fontsource-variable/geist'
 import '@fontsource-variable/jetbrains-mono'
 import '../styles/global.css'
 import Nav from '../components/Nav.astro'
+import Wire from '../components/Wire.astro'
 
 interface Props {
   title: string
   description: string
   /** False for pages that are not real addresses, such as the 404 page */
   canonical?: boolean
+  /** True for pages that carry the yellow wire (the home page) */
+  wire?: boolean
 }
 
-const { title, description, canonical: hasCanonical = true } = Astro.props
+const { title, description, canonical: hasCanonical = true, wire = false } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 ---
 
@@ -41,6 +44,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
     <Nav />
     <main id="main" tabindex="-1">
       <slot />
+      {wire && <Wire />}
     </main>
     <script>
       import { getMotion } from '../scripts/motion'
