@@ -12,6 +12,7 @@ export function initMenu(nav: HTMLElement): void {
 
   const wide = window.matchMedia(WIDE)
   let open = false
+  let settle = 0
 
   const visibleFocusables = () =>
     Array.from(nav.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
@@ -21,8 +22,13 @@ export function initMenu(nav: HTMLElement): void {
   const set = (next: boolean, returnFocus = false) => {
     if (next === open) return
     open = next
+    // A CSS transition only moves with the frame clock. If frames are throttled (a hidden
+    // or background tab) it would sit at its first frame, so a timer snaps it to the end.
+    window.clearTimeout(settle)
+    panel.classList.remove('settled')
     button.setAttribute('aria-expanded', String(open))
     panel.classList.toggle('is-open', open)
+    settle = window.setTimeout(() => panel.classList.add('settled'), 450)
     document.body.style.overflow = open ? 'hidden' : ''
     const { lenis } = getMotion()
     if (open) {

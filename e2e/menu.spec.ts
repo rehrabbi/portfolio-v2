@@ -81,6 +81,45 @@ test.describe('mobile menu', () => {
       .toBe(true)
   })
 
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`open menu has real height and pushes the page down (${reducedMotion})`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        reducedMotion,
+        viewport: { width: 375, height: 812 },
+      })
+      const page = await context.newPage()
+      await page.goto('/')
+      const top = () => page.locator('main').evaluate((el) => el.getBoundingClientRect().top)
+      const closedTop = await top()
+      await page.locator('[data-menu-button]').click()
+      const panel = page.locator('[data-menu-panel]')
+      await expect
+        .poll(async () => (await panel.boundingBox())?.height ?? 0, { timeout: 5000 })
+        .toBeGreaterThan(0)
+      await expect.poll(top, { timeout: 5000 }).toBeGreaterThan(closedTop)
+      await page.waitForTimeout(600)
+      const panelHeight = (await panel.boundingBox())?.height ?? 0
+      expect(panelHeight).toBeGreaterThan(0)
+      expect((await top()) - closedTop).toBeGreaterThanOrEqual(panelHeight - 1)
+      const barBottom = await page
+        .locator('.logo')
+        .evaluate((el) => el.getBoundingClientRect().bottom)
+      for (const name of ['Work', 'How I work']) {
+        const link = page.getByRole('link', { name, exact: true })
+        await expect(link).toBeVisible()
+        await expect(link).toBeInViewport({ ratio: 1 })
+        const box = await link.boundingBox()
+        expect(box?.height ?? 0).toBeGreaterThan(0)
+        expect(box?.y ?? 0).toBeGreaterThanOrEqual(barBottom - 1)
+      }
+      await page.locator('[data-menu-button]').click()
+      await expect.poll(top, { timeout: 5000 }).toBeCloseTo(closedTop, 0)
+      await context.close()
+    })
+  }
+
   test('closes on a click outside', async ({ page }) => {
     await page.goto('/')
     const button = menuButton(page)

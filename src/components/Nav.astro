@@ -209,6 +209,10 @@ const book = bookingHref(onHome)
       transition: grid-template-rows 0.28s var(--ease-out);
     }
 
+    html.js .panel.settled {
+      transition: none;
+    }
+
     html.js .panel-inner {
       min-height: 0;
       overflow: hidden;
@@ -224,7 +228,8 @@ const book = bookingHref(onHome)
 
     @media (prefers-reduced-motion: reduce) {
       html.js .panel,
-      html.js .panel.is-open {
+      html.js .panel.is-open,
+      html.js .panel.settled {
         transition: none;
       }
     }
