@@ -1,0 +1,107 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test.use({ viewport: { width: 375, height: 812 } })
+
+const menuButton = (page: import('@playwright/test').Page) => page.locator('[data-menu-button]')
+
+test.describe('mobile menu', () => {
+  test('menu button shows on phones only', async ({ page }) => {
+    await page.goto('/')
+    await expect(menuButton(page)).toBeVisible()
+    await expect(menuButton(page)).toHaveAccessibleName('Menu')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(menuButton(page)).toBeHidden()
+  })
+
+  test('opens, traps focus and closes on Escape', async ({ page }) => {
+    await page.goto('/')
+    const button = menuButton(page)
+    await expect(page.getByRole('link', { name: 'Work', exact: true })).toBeHidden()
+    await button.click()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator(':focus')).toHaveAccessibleName('Work')
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab')
+      const inside = await page.evaluate(() => {
+        return Boolean(document.activeElement?.closest('#site-nav'))
+      })
+      expect(inside).toBe(true)
+    }
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('#site-nav')))).toBe(
+      true,
+    )
+    await page.keyboard.press('Escape')
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await expect(button).toBeFocused()
+    await expect(page.getByRole('link', { name: 'Work', exact: true })).toBeHidden()
+  })
+
+  test('link click closes the menu and scrolls', async ({ page }) => {
+    await page.goto('/')
+    const button = menuButton(page)
+    await button.click()
+    await page.getByRole('link', { name: 'How I work' }).click()
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await expect
+      .poll(
+        async () => {
+          const navBottom = await page.locator('#site-nav').evaluate((el) => {
+            return el.getBoundingClientRect().bottom
+          })
+          const top = await page.locator('#how').evaluate((el) => el.getBoundingClientRect().top)
+          return top >= navBottom - 0.5 && top < 812
+        },
+        { timeout: 6000 },
+      )
+      .toBe(true)
+  })
+
+  test('closes on a click outside', async ({ page }) => {
+    await page.goto('/')
+    const button = menuButton(page)
+    await button.click()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await page.mouse.click(200, 700)
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('menu resets when the viewport grows', async ({ page }) => {
+    await page.goto('/')
+    const button = menuButton(page)
+    await button.click()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe('hidden')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden')
+    await expect(page.getByRole('link', { name: 'Work', exact: true })).toBeVisible()
+  })
+
+  test('menu has no axe violations when open', async ({ page }) => {
+    await page.goto('/')
+    await menuButton(page).click()
+    await expect(page.getByRole('link', { name: 'How I work' })).toBeVisible()
+    await page.waitForTimeout(500)
+    const results = await new AxeBuilder({ page }).analyze()
+    expect(results.violations).toEqual([])
+  })
+
+  test('links reachable without JavaScript at 375', async ({ browser }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 375, height: 812 },
+    })
+    const page = await context.newPage()
+    await page.goto('/')
+    await expect(page.getByRole('link', { name: 'Work', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'How I work' })).toBeVisible()
+    await expect(page.locator('[data-menu-button]')).toBeHidden()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    await context.close()
+  })
+})

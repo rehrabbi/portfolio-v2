@@ -1,0 +1,72 @@
+import { getMotion } from './motion'
+import { getSound } from './sound'
+
+const WIDE = '(min-width: 768px)'
+const FOCUSABLE = 'a[href], button:not([disabled])'
+
+/** Wires the push-down menu below 768 px: toggle, focus trap, scroll lock and every way out. */
+export function initMenu(nav: HTMLElement): void {
+  const button = nav.querySelector<HTMLButtonElement>('[data-menu-button]')
+  const panel = nav.querySelector<HTMLElement>('[data-menu-panel]')
+  if (!button || !panel) return
+
+  const wide = window.matchMedia(WIDE)
+  let open = false
+
+  const visibleFocusables = () =>
+    Array.from(nav.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+      (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden',
+    )
+
+  const set = (next: boolean, returnFocus = false) => {
+    if (next === open) return
+    open = next
+    button.setAttribute('aria-expanded', String(open))
+    panel.classList.toggle('is-open', open)
+    document.body.style.overflow = open ? 'hidden' : ''
+    const { lenis } = getMotion()
+    if (open) lenis?.stop()
+    else lenis?.start()
+    if (open) {
+      getSound().play('pop')
+      panel.querySelector<HTMLElement>('a')?.focus()
+    } else if (returnFocus) {
+      button.focus()
+    }
+  }
+
+  button.addEventListener('click', () => set(!open))
+
+  panel.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) set(false)
+  })
+
+  document.addEventListener('pointerdown', (event) => {
+    if (open && event.target instanceof Node && !nav.contains(event.target)) set(false)
+  })
+
+  nav.addEventListener('keydown', (event) => {
+    if (!open) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      set(false, true)
+      return
+    }
+    if (event.key !== 'Tab') return
+    const items = visibleFocusables()
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (!first || !last) return
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  })
+
+  wide.addEventListener('change', () => {
+    if (wide.matches) set(false)
+  })
+}
