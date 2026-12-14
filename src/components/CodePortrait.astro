@@ -59,8 +59,11 @@ const shots = [
     // has had its reveal, so none of this competes with the first paint.
     const whenCalm = (run: () => void) => {
       const go = () => {
-        if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 1500 })
-        else window.setTimeout(run, 0)
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(run, { timeout: 1500 })
+        } else {
+          window.setTimeout(run, 0)
+        }
       }
       const afterLoad = () => window.setTimeout(go, 900)
       if (document.readyState === 'complete') afterLoad()
