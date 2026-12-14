@@ -1,7 +1,22 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 const OFFER =
   'I turn spreadsheets, group chats and paper logbooks into systems that run themselves.'
+
+const IDENTITY = /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/
+
+/** One-shot computed-style sample (no retrying matcher): returns every revealable element
+ * that is not fully shown right now. */
+const notShown = (page: Page) =>
+  page.evaluate((identity) => {
+    const re = new RegExp(identity)
+    return [...document.querySelectorAll('[data-reveal], [data-line-inner]')]
+      .map((el) => {
+        const cs = getComputedStyle(el)
+        return { el: el.className, opacity: cs.opacity, transform: cs.transform }
+      })
+      .filter((x) => x.opacity !== '1' || !re.test(x.transform))
+  }, IDENTITY.source)
 
 test.describe('hero', () => {
   test('hero says who and what', async ({ page }) => {
@@ -30,8 +45,8 @@ test.describe('hero', () => {
   test('name is fully visible after the reveal', async ({ page }) => {
     await page.goto('/')
     await page.waitForTimeout(2000)
+    expect(await notShown(page)).toEqual([])
     const h1 = page.getByRole('heading', { level: 1 })
-    await expect(h1).toHaveCSS('opacity', '1')
     const box = await h1.boundingBox()
     const vp = page.viewportSize()
     expect(box).not.toBeNull()
@@ -44,33 +59,28 @@ test.describe('hero', () => {
   test('everything visible at once with reduced motion', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
-    await page.goto('/')
-    await expect(page.getByText(OFFER, { exact: true })).toHaveCSS('opacity', '1')
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    expect(await notShown(page)).toEqual([])
     await context.close()
   })
 
   test('everything visible without JavaScript', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
-    await page.goto('/')
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    expect(await notShown(page)).toEqual([])
     await expect(page.getByText(OFFER, { exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await context.close()
   })
 
   test('failsafe shows the hero if the scripts never run', async ({ page }) => {
     await page.route('**/_astro/**/*.js', (route) => route.abort())
-    await page.route('**/_astro/*.js', (route) => route.abort())
-    await page.goto('/')
-    const offer = page.getByText(OFFER, { exact: true })
-    await expect(offer).toHaveCSS('opacity', '1', { timeout: 3500 })
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1', {
-      timeout: 3500,
-    })
-    const line = page.locator('[data-hero] h1 [data-line-inner]').first()
-    await expect
-      .poll(() => line.evaluate((el) => getComputedStyle(el).transform), { timeout: 3500 })
-      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    // The hidden start states are really in force, so the failsafe has something to undo.
+    expect((await notShown(page)).length).toBeGreaterThan(0)
+    await expect.poll(() => notShown(page), { timeout: 3500 }).toEqual([])
+    // The hero script never ran: the visible result came from the CSS failsafe alone.
+    await expect(page.locator('[data-hero]')).not.toHaveClass(/hero-live/)
   })
 
   for (const size of [
