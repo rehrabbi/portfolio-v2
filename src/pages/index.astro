@@ -1,4 +1,5 @@
 ---
+import CodePortrait from '../components/CodePortrait.astro'
 import Hero from '../components/Hero.astro'
 import Base from '../layouts/Base.astro'
 ---
@@ -7,7 +8,9 @@ import Base from '../layouts/Base.astro'
   title="Jireh Rabbi · AI automation and systems builder"
   description="I turn spreadsheets, group chats and paper logbooks into systems that run themselves."
 >
-  <Hero />
+  <Hero>
+    <CodePortrait slot="portrait" />
+  </Hero>
   <section id="work" class="stub" aria-labelledby="work-title">
     <h2 id="work-title">Work</h2>
   </section>
