@@ -45,7 +45,7 @@ test.describe('nav', () => {
 
   test('Book a call points at contact until launch', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('link', { name: 'Book a call' })).toHaveAttribute(
+    await expect(page.locator('header').getByRole('link', { name: 'Book a call' })).toHaveAttribute(
       'href',
       '#contact',
     )
@@ -57,7 +57,7 @@ test.describe('nav', () => {
       'href',
       '/#work',
     )
-    await expect(page.getByRole('link', { name: 'Book a call' })).toHaveAttribute(
+    await expect(page.locator('header').getByRole('link', { name: 'Book a call' })).toHaveAttribute(
       'href',
       '/#contact',
     )
@@ -69,7 +69,7 @@ test.describe('nav', () => {
     await page.goto('/')
     await expect(page.getByRole('link', { name: 'Work', exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: 'How I work' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Book a call' })).toBeVisible()
+    await expect(page.locator('header').getByRole('link', { name: 'Book a call' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Sound effects' })).toBeHidden()
     await context.close()
   })
@@ -81,6 +81,6 @@ test.describe('nav', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow).toBeLessThanOrEqual(0)
-    await expect(page.getByRole('link', { name: 'Book a call' })).toBeVisible()
+    await expect(page.locator('header').getByRole('link', { name: 'Book a call' })).toBeVisible()
   })
 })
